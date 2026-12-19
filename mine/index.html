@@ -78,6 +78,19 @@ nav button{background:none;border:0;color:var(--mut);font-size:12px;font-weight:
 nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current="page"]{color:var(--gold)}
 .disc{color:var(--mut);font-size:12px;margin:18px 2px}
+body.car #qHear,body.car #qMic{min-height:60px;font-size:18px}
+.vault{background:#07110D;border:1px solid #0E5A43;border-radius:14px;padding:14px;margin:18px 0;color:#F4EFE4;font-size:14px}
+.vault a{color:#E2C27A;font-weight:600}
+.vault .small{color:#b9c4bd;font-size:12px;margin-top:8px}
+.tip{border-color:#0E5A43}
+.hm{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.hm th{color:var(--mut);font-weight:600;padding:4px 2px;text-align:center}
+.hm th:first-child,.hm td:first-child{text-align:left;width:26%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:4px}
+.hm td{padding:3px 2px;text-align:center;border-top:1px solid var(--line)}
+.hm td i{display:block;border-radius:6px;padding:6px 0;font-style:normal;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.hm td small{display:block;color:var(--mut);font-size:10px}
+.hm .few{color:var(--mut);font-size:11px;padding:8px 0}
+
 a{color:var(--gold)}
 details summary{min-height:44px;display:flex;align-items:center;color:var(--gold);font-weight:600}
 .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--mut)}
@@ -133,6 +146,8 @@ details summary{min-height:44px;display:flex;align-items:center;color:var(--gold
     </div>
     <label for="eZone">Zone</label>
     <select id="eZone"></select>
+    <label for="eApp">App</label>
+    <select id="eApp"><option value="d">DoorDash</option><option value="u">Uber Eats</option><option value="o">Other</option></select>
     <label for="eOver">Overall rating after this shift (optional)</label>
     <input id="eOver" type="number" inputmode="decimal" min="0" max="120">
     <details><summary>Different end date or time</summary>
@@ -169,6 +184,7 @@ details summary{min-height:44px;display:flex;align-items:center;color:var(--gold
 <section class="tab" id="t-stats">
   <h2>Stats</h2>
   <div class="seg" id="segRange" style="grid-template-columns:repeat(3,1fr)"><button data-r="7" aria-pressed="true">7 days</button><button data-r="30" aria-pressed="false">30 days</button><button data-r="0" aria-pressed="false">All</button></div>
+  <div class="seg" id="segApp" hidden></div>
   <div id="statBody"></div>
   <div class="card">
     <h3>Shopping checks</h3>
@@ -181,6 +197,11 @@ details summary{min-height:44px;display:flex;align-items:center;color:var(--gold
 <!-- SETUP -->
 <section class="tab" id="t-setup">
   <h2>Setup</h2>
+  <div class="card tip" id="a2hs" hidden>
+    <h3>Keep your data safe</h3>
+    <p class="hint" style="margin-top:0">On iPhone, tap the Share button, then Add to Home Screen. Data saved in a Safari tab can be cleared after about 7 days without a visit. A Home Screen app keeps its own count.</p>
+    <button class="btn alt sm" id="a2hsHide" type="button" style="margin-top:8px">Got it</button>
+  </div>
   <div class="card">
     <h3>Your pay floors</h3>
     <div class="g2">
@@ -203,6 +224,11 @@ details summary{min-height:44px;display:flex;align-items:center;color:var(--gold
       <div><label for="s_carMph">Car speed (mph)</label><input id="s_carMph" data-s="carMph" type="number" inputmode="decimal" step="1"></div>
       <div><label for="s_carCost">Car fuel + upkeep per mile ($)</label><input id="s_carCost" data-s="carCost" type="number" inputmode="decimal" step="0.01"></div>
     </div>
+  </div>
+  <div class="card">
+    <h3>Voice</h3>
+    <button class="prot" id="autoSpeak" aria-pressed="false"><span>Read the verdict aloud after I type</span><b id="autoSpeakState">Off</b></button>
+    <p class="hint">Off by default. When on, the verdict is read aloud a moment after you stop typing a pay and miles. Some phones need a tap before they will speak, so test it while parked. Never use this while driving.</p>
   </div>
   <div class="card">
     <h3>Goals and taxes</h3>
@@ -265,7 +291,11 @@ details summary{min-height:44px;display:flex;align-items:center;color:var(--gold
     <button class="btn alt" id="wipeBtn">Erase all data</button>
     <div class="msg" id="wipeMsg"></div>
   </div>
-  <p class="disc">Built by <a href="https://raefordaisolutiondesign.com/dash-companion-free-app/">Raeford AI Solution Design</a>. Independent tool. Not affiliated with or endorsed by DoorDash. A planning aid, not tax or financial advice.</p>
+  <div class="vault">
+    <div>Built by <a href="https://raefordaisolutiondesign.com/dash-companion-free-app/" rel="noopener">Raeford AI Solution Design</a>. Your data stays on this phone. No tracking.</div>
+    <div style="margin-top:8px"><a href="https://raefordaisolutiondesign.com/book-your-one-day-business-audit/" rel="noopener">See the One-Day Business Audit ($800)</a></div>
+    <div class="small">Independent tool. Not affiliated with or endorsed by DoorDash. A planning aid, not tax or financial advice.</div>
+  </div>
 </section>
 
 <nav><div class="in" id="tabs">
@@ -283,7 +313,7 @@ var MINE=/\/mine(\/|\/index\.html)?$/.test(location.pathname)||/[?&]p=mine\b/.te
 var KEY=MINE?'dashCompanion.mine2':'dashCompanion.open2';
 var OLDKEY=MINE?'dashCompanion.mine1':'dashCompanion.open1';
 var DEFZONES=['Cottonwood Heights','Midvale','Sandy'];
-var DEF={ver:4,goal:100,stretch:200,minPay:3,minMile:0.8,minHour:20,mileCorr:15,overhead:8,shopMins:20,maybePct:10,taxPct:25,
+var DEF={ver:4,goal:100,stretch:200,minPay:3,minMile:0.8,minHour:20,mileCorr:15,autoSpeak:false,lastApp:'d',overhead:8,shopMins:20,maybePct:10,taxPct:25,
   protect:false,mode:'c',carMph:22,carCost:0.27,bikeMph:10,bikeCost:0,
   platStreak:0,pOverall:null,pM1:null,pM2:null,pM3:null,pAcc:null,pComp:null,pOnt:null,pQual:null,pCust:null,pOrd:null,
   shOrig:null,shTot:null,shSub:null,shQual:null,shWrong:null,shLife:null,
@@ -297,7 +327,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function isNum(x){return typeof x==='number'&&isFinite(x);}
 /* allowed range per setting; anything outside (or not a number) falls back to the default */
 var LIM={mileCorr:[0,100],goal:[0,1e6],stretch:[0,1e6],minPay:[0,1000],minMile:[0,100],minHour:[0,1000],overhead:[0,120],shopMins:[0,240],maybePct:[0,50],taxPct:[0,100],carMph:[1,100],bikeMph:[1,60],carCost:[0,10],bikeCost:[0,10]};
-function sane(st){Object.keys(LIM).forEach(function(k){var v=st[k],l=LIM[k];if(!isNum(v)||v<l[0]||v>l[1])st[k]=DEF[k];});if(st.mode!=='b')st.mode='c';st.protect=st.protect===true;return st;}
+function sane(st){Object.keys(LIM).forEach(function(k){var v=st[k],l=LIM[k];if(!isNum(v)||v<l[0]||v>l[1])st[k]=DEF[k];});if(st.mode!=='b')st.mode='c';st.protect=st.protect===true;st.autoSpeak=st.autoSpeak===true;if(!/^[duo]$/.test(st.lastApp))st.lastApp='d';return st;}
 
 function mig(x){
   var st=Object.assign({},DEF,x||{});
@@ -317,6 +347,7 @@ function cleanRows(a,nums,ids){
     nums.forEach(function(k){if(k in r&&r[k]!=null)r[k]=numOr(r[k],0);});
     if('z' in r)r.z=cleanStr(r.z);
     if('md' in r)r.md=r.md==='b'?'b':'c';
+    if('app' in r)r.app=/^[duo]$/.test(r.app)?r.app:'d';
     return r;
   });
 }
@@ -396,7 +427,13 @@ function tierText(){
 }
 
 /* ---------- drive tab ---------- */
-function renderDrive(){
+function carClass(){document.body.classList.toggle('car',S.settings.mode!=='b');}
+function renderVoice(){var on=S.settings.autoSpeak===true;$('autoSpeak').setAttribute('aria-pressed',on?'true':'false');$('autoSpeakState').textContent=on?'On':'Off';}
+$('autoSpeak').addEventListener('click',function(){S.settings.autoSpeak=!S.settings.autoSpeak;save();renderVoice();});
+var a2Key=KEY+'.a2hsHide';
+function renderA2hs(){var st=false;try{st=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);}catch(e){}var hid=false;try{hid=localStorage.getItem(a2Key)==='1';}catch(e){}$('a2hs').hidden=st||hid;}
+$('a2hsHide').addEventListener('click',function(){try{localStorage.setItem(a2Key,'1');}catch(e){}renderA2hs();});
+function renderDrive(){carClass();
   var st=S.settings,rows=st.mode==='b'?BIKE_ROWS:CAR_ROWS,h='';
   document.querySelectorAll('#segMode button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===st.mode?'true':'false');});
   document.querySelectorAll('#segType button').forEach(function(b){b.setAttribute('aria-pressed',(b.dataset.shop==='1')===shopMode?'true':'false');});
@@ -519,10 +556,12 @@ function renderQuick(){
   out.innerHTML='<div class="verdict v-'+r.v+'"><div class="vw">'+word+'</div><div class="hint" style="margin-top:2px">'+lines+'</div></div>';
 }
 function speakNow(){say((padMode?padVerdict():verdictFor($('qOffer').value,micFill)).speech);}
-$('qOffer').addEventListener('input',function(){inGen++;padMode=false;micFill=false;$('qPay').value='';$('qMi').value='';renderQuick();});
+var autoT=null;
+function autoSay(){clearTimeout(autoT);if(!S.settings.autoSpeak)return;var g=inGen;autoT=setTimeout(function(){if(g!==inGen)return;var v=padMode?padVerdict():verdictFor($('qOffer').value,micFill);if(v.ok)say(v.speech);},1200);}
+$('qOffer').addEventListener('input',function(){inGen++;padMode=false;micFill=false;$('qPay').value='';$('qMi').value='';renderQuick();autoSay();});
 ['qPay','qMi'].forEach(function(id){
   $(id).addEventListener('focus',function(){if(padShown){$('qPay').value='';$('qMi').value='';padShown=false;renderQuick();}});
-  $(id).addEventListener('input',function(){inGen++;padMode=true;micFill=false;$('qOffer').value='';renderQuick();});
+  $(id).addEventListener('input',function(){inGen++;padMode=true;micFill=false;$('qOffer').value='';renderQuick();autoSay();});
   $(id).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();renderQuick();speakNow();}});
 });
 $('qHear').addEventListener('click',function(){renderQuick();speakNow();});
@@ -603,10 +642,12 @@ $('endBtn').addEventListener('click',function(){
 });
 function prefillEnd(force){
   var d=S.draft,end=d?d.end:Date.now();
+  if(force||!$('eApp').dataset.touched)$('eApp').value=S.settings.lastApp||'d';
   if(force||!$('eDate').value){$('eDate').value=ymd(end);$('eTime').value=hmm(end);}
   if(d&&(force||!$('eHours').value)){$('eHours').value=(d.ms/36e5).toFixed(2);}
   renderZoneSelects();
 }
+$('eApp').addEventListener('change',function(){this.dataset.touched='1';});
 $('eDiscard').addEventListener('click',function(){
   S.draft=null;save();['eEarn','eMiles','eHours','eOrders','eOver'].forEach(function(id){$(id).value='';});$('eMsg').textContent='';prefillEnd(true);
 });
@@ -622,9 +663,10 @@ $('eSave').addEventListener('click',function(){
   var end=new Date(+p[0],+p[1]-1,+p[2],+(t[0]||0),+(t[1]||0)).getTime();
   if(!isFinite(end)){msg.textContent='Check the date and time.';return;}
   if(end>Date.now()+6e4){msg.textContent='That end time is in the future.';return;}
-  var z=$('eZone').value,orders=numv('eOrders'),ov=numv('eOver'),did=uid(),md=S.draft?S.draft.md:st.mode,tm=S.draft?1:0;
-  S.deliveries.push({id:did,ts:end,pay:fixed2(earn),miles:Math.round(mi*10)/10,t:'d',z:z,m:1,tm:tm,n:orders>0?Math.round(orders):0,hrs:hrs,md:md});
-  S.shifts.push({id:uid(),start:end-hrs*36e5,end:end,z:z,did:did,m:1,tm:tm,hrs:hrs,md:md});
+  var app=/^[duo]$/.test($('eApp').value)?$('eApp').value:'d',z=$('eZone').value,orders=numv('eOrders'),ov=numv('eOver'),did=uid(),md=S.draft?S.draft.md:st.mode,tm=S.draft?1:0;
+  S.deliveries.push({id:did,ts:end,pay:fixed2(earn),miles:Math.round(mi*10)/10,t:'d',z:z,m:1,tm:tm,n:orders>0?Math.round(orders):0,hrs:hrs,md:md,app:app});
+  S.shifts.push({id:uid(),start:end-hrs*36e5,end:end,z:z,did:did,m:1,tm:tm,hrs:hrs,md:md,app:app});
+  st.lastApp=app;
   var streakNote='';
   if(isFinite(ov)&&ov>=0&&ov<=120){
     st.pOverall=ov;
@@ -661,6 +703,8 @@ function joined(cut){
 
 /* ---------- log ---------- */
 var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var APPN={d:'DoorDash',u:'Uber Eats',o:'Other'};
+function appOf(r){return r.s.app||r.d.app||'d';} /* shifts saved before the app tag count as DoorDash */
 function renderLog(){
   var rows=joined(0).sort(function(a,b){return b.s.end-a.s.end;});
   if(!rows.length){$('logList').innerHTML='<div class="card"><p class="hint" style="margin:0">No shifts yet. End a shift on the Shift tab and it shows up here.</p></div>';return;}
@@ -672,7 +716,7 @@ function renderLog(){
       list.map(function(r){
         var ph=r.hrs>0?r.d.pay/r.hrs:0;
         return '<div class="ent"><div class="top"><span>'+money(r.d.pay)+'</span><span>'+money(ph)+'/hr</span></div>'+
-          '<div class="meta">Shift ended '+t12(r.s.end)+(r.d.z?' &middot; '+esc(r.d.z):'')+' &middot; '+fmtHrs(r.hrs)+' &middot; '+esc(r.d.miles)+' mi'+(r.d.n?' &middot; '+esc(r.d.n)+' orders':'')+(r.s.md==='b'?' &middot; bike':'')+'</div>'+
+          '<div class="meta">Shift ended '+t12(r.s.end)+(r.d.z?' &middot; '+esc(r.d.z):'')+' &middot; '+fmtHrs(r.hrs)+' &middot; '+esc(r.d.miles)+' mi'+(r.d.n?' &middot; '+esc(r.d.n)+' orders':'')+(r.s.md==='b'?' &middot; bike':'')+(appOf(r)!=='d'?' &middot; '+APPN[appOf(r)]:'')+'</div>'+
           '<button class="btn alt sm" data-del="'+esc(r.d.id)+'">Delete</button></div>';
       }).join('');
   }).join('');
@@ -732,18 +776,46 @@ $('tripOut').addEventListener('click',function(e){
 });
 $('csvBtn').addEventListener('click',function(){
   var rows=joined(0).sort(function(a,b){return a.s.end-b.s.end;});
-  var lines=['date,end_time,zone,mode,earned,miles,hours,orders,per_hour,per_mile'];
-  rows.forEach(function(r){lines.push([ymd(r.s.end),hmm(r.s.end),'"'+(r.d.z||'').replace(/"/g,'""')+'"',r.s.md==='b'?'bike':'car',r.d.pay.toFixed(2),r.d.miles,r.hrs.toFixed(2),r.d.n||0,(r.hrs>0?r.d.pay/r.hrs:0).toFixed(2),(r.d.miles>0?r.d.pay/r.d.miles:0).toFixed(2)].join(','));});
+  var lines=['date,end_time,zone,app,mode,earned,miles,hours,orders,per_hour,per_mile'];
+  rows.forEach(function(r){lines.push([ymd(r.s.end),hmm(r.s.end),'"'+(r.d.z||'').replace(/"/g,'""')+'"',APPN[appOf(r)],r.s.md==='b'?'bike':'car',r.d.pay.toFixed(2),r.d.miles,r.hrs.toFixed(2),r.d.n||0,(r.hrs>0?r.d.pay/r.hrs:0).toFixed(2),(r.d.miles>0?r.d.pay/r.d.miles:0).toFixed(2)].join(','));});
   var t=$('csvText');t.hidden=false;t.value=lines.join('\n');t.select();
   try{navigator.clipboard.writeText(t.value).then(function(){$('csvMsg').textContent='CSV shown and copied.';},function(){$('csvMsg').textContent='CSV shown. Select all and copy it.';});}catch(e){$('csvMsg').textContent='CSV shown. Select all and copy it.';}
 });
 
 /* ---------- stats ---------- */
-var rangeDays=7;
+function heatGrid(grid){
+  var zs=Object.keys(grid);if(!zs.length)return '';
+  var max=0;zs.forEach(function(z){Object.keys(grid[z]).forEach(function(b){var c=grid[z][b],n=Object.keys(c.ids).length;if(n>=2&&c.hrs>0)max=Math.max(max,c.pay/c.hrs);});});
+  var t='<div class="card"><h3>Your history by zone and time</h3><table class="hm"><tr><th></th>'+BUCKETS.map(function(b){return '<th>'+b+'</th>';}).join('')+'</tr>';
+  zs.forEach(function(z){
+    t+='<tr><td>'+esc(z)+'</td>';
+    for(var b=0;b<5;b++){
+      var c=grid[z][b],n=c?Object.keys(c.ids).length:0;
+      if(!c)t+='<td class="few">-</td>';
+      else if(n<2)t+='<td class="few">too few</td>';
+      else{var rate=c.pay/c.hrs,a=max>0?0.25+0.6*(rate/max):0.5;t+='<td><i style="background:rgba(14,90,67,'+a.toFixed(2)+')">'+money0(rate)+'</i><small>'+n+' shifts</small></td>';}
+    }
+    t+='</tr>';
+  });
+  return t+'</table><p class="hint">Pay per hour from your own logged shifts, with the shift count in each box. A box needs at least 2 shifts. This is your history, not live demand.</p></div>';
+}
+var rangeDays=7,statApp='';
+function appBar(){
+  var seen={};joined(0).forEach(function(r){seen[appOf(r)]=1;});var ks=Object.keys(seen),bar=$('segApp');
+  if(ks.length<2){statApp='';bar.hidden=true;bar.innerHTML='';return;}
+  if(statApp&&!seen[statApp])statApp='';
+  bar.hidden=false;bar.style.gridTemplateColumns='repeat('+(ks.length+1)+',1fr)';
+  bar.innerHTML='<button data-a="" aria-pressed="'+(statApp===''?'true':'false')+'">All apps</button>'+['d','u','o'].filter(function(k){return seen[k];}).map(function(k){return '<button data-a="'+k+'" aria-pressed="'+(statApp===k?'true':'false')+'">'+APPN[k]+'</button>';}).join('');
+}
+$('segApp').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;statApp=b.dataset.a;renderStats();});
+var BUCKETS=['Morning','Lunch','Afternoon','Dinner','Late'];
+function bucketOf(h){return h>=5&&h<11?0:h>=11&&h<14?1:h>=14&&h<17?2:h>=17&&h<21?3:4;}
+function statRows(cut){return joined(cut).filter(function(r){return !statApp||appOf(r)===statApp;});}
 function renderStats(){
-  var cut=rangeDays?Date.now()-rangeDays*864e5:0,rows=joined(cut);
+  appBar();
+  var cut=rangeDays?Date.now()-rangeDays*864e5:0,rows=statRows(cut);
   var tot={pay:0,hrs:0,mi:0};rows.forEach(function(r){tot.pay+=r.d.pay;tot.hrs+=r.hrs;tot.mi+=r.d.miles;});
-  var zones={},hours={},days={};
+  var zones={},hours={},days={},grid={};
   rows.forEach(function(r){
     var k=r.d.z||'(no zone)';zones[k]=zones[k]||{pay:0,hrs:0};zones[k].pay+=r.d.pay;zones[k].hrs+=r.hrs;
     var total=r.s.end-r.s.start;if(!(total>0))return;
@@ -751,6 +823,7 @@ function renderStats(){
     while(t<r.s.end){
       var d=new Date(t),nx=Math.min(r.s.end,new Date(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours()+1,0,0,0).getTime());
       var seg=nx-t,h=d.getHours(),wd=d.getDay(),sh=seg/total;
+      var gz=r.d.z||'(no zone)',gb=bucketOf(h);grid[gz]=grid[gz]||{};var gc=grid[gz][gb]=grid[gz][gb]||{pay:0,hrs:0,ids:{}};gc.pay+=r.d.pay*sh;gc.hrs+=seg/36e5;gc.ids[r.s.id]=1;
       hours[h]=hours[h]||{pay:0,hrs:0};hours[h].pay+=r.d.pay*sh;hours[h].hrs+=seg/36e5;
       days[wd]=days[wd]||{pay:0,hrs:0};days[wd].pay+=r.d.pay*sh;days[wd].hrs+=seg/36e5;
       t=nx;if(seg<=0)break;
@@ -766,6 +839,10 @@ function renderStats(){
       var max=arr[0].rate||1;
       return '<div class="card"><h3>'+label+'</h3>'+arr.slice(0,6).map(function(x){return '<div style="margin:8px 0"><div class="row" style="border:0;padding:0"><span>'+nameFn(x.k)+'</span><b>'+money(x.rate)+'/hr</b></div><div class="bar"><i style="width:'+Math.max(4,Math.round(x.rate/max*100))+'%"></i></div><div class="hint" style="margin-top:2px">'+x.hrs.toFixed(1)+' hr of data</div></div>';}).join('')+'</div>';
     }
+    var car=rows.filter(function(r){return r.s.md!=='b';}),cm=0,cd=0;car.forEach(function(r){cm+=r.d.miles;cd+=r.d.miles*irsRate(r.s.end);});
+    var y0=new Date(new Date().getFullYear(),0,1).getTime(),ym=0,yd=0;statRows(y0).forEach(function(r){if(r.s.md==='b')return;ym+=r.d.miles;yd+=r.d.miles*irsRate(r.s.end);});
+    out+='<div class="card"><h3>Mileage estimate (car shifts)</h3><div class="row"><span>This range</span><b>'+cm.toFixed(0)+' mi &middot; '+money(cd)+'</b></div><div class="row"><span>Year to date</span><b>'+ym.toFixed(0)+' mi &middot; '+money(yd)+'</b></div><p class="hint">Estimate for your records, not tax advice. Uses the IRS rate for each shift date. Bike shifts are left out. The CSV on the Log tab keeps the date and miles for each shift.</p></div>';
+    out+=heatGrid(grid);
     out+=rank(zones,'Best zones',esc,0.01);
     out+=rank(hours,'Best hours',function(k){return hour12(+k);},0.5);
     out+=rank(days,'Best days',function(k){return DAYN[+k];},0.5);
@@ -798,6 +875,7 @@ function renderFactorOut(){
   $('factorOut').innerHTML=g.map(function(f){var v=st[f[0]],pc=Math.max(0,Math.min(100,v/f[2]*100));return '<div style="margin:8px 0"><div class="row" style="border:0;padding:0"><span>'+f[1]+'</span><b>'+v+' / '+f[2]+'</b></div><div class="bar'+(v>=f[2]?'':' red')+'"><i style="width:'+pc+'%"></i></div></div>';}).join('');
 }
 function renderSetupFields(){
+  renderVoice();renderA2hs();
   document.querySelectorAll('[data-s]').forEach(function(el){var v=S.settings[el.dataset.s];el.value=isNum(v)?v:'';});
   renderFactorOut();
   SHOP.forEach(function(s){var el=$(s[0]);if(el&&document.activeElement!==el)el.value=isNum(S.settings[s[0]])?S.settings[s[0]]:'';});
